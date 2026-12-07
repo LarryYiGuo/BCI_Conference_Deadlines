@@ -301,7 +301,7 @@
   year: 2027
   full_name: Pacific-Asia Conference on Knowledge Discovery and Data Mining
   link: 'https://www.pakdd2027.org/'
-  deadline: '2026-12-04 23:59'
+  deadline: 'TBD'
   abstract_deadline:
   tz: '-12:00'
   tz_label: AoE
@@ -316,7 +316,7 @@
   h5:
   ccfddl: pakdd
   track:
-  estimated: false
+  estimated: true
   note: 按 PAKDD 2026 规律推测(2026 届在香港举办)
   note_en: Estimated from the PAKDD 2026 pattern (2026 edition held in Hong Kong)
 
@@ -862,13 +862,13 @@
   title: MICCAI
   year: 2027
   full_name: International Conference on Medical Image Computing and Computer Assisted Intervention
-  link: 'https://conferences.miccai.org/'
-  deadline: TBD
-  abstract_deadline:
-  tz: '-08:00'
+  link: 'https://conferences.miccai.org/2027/en/'
+  deadline: 2027-02-25 23:59
+  abstract_deadline: 2027-02-11 23:59
+  tz: '-12:00'
   tz_label: PT
-  date: '2027'
-  place: TBD
+  date: 'September 28-30, 2027'
+  place: Auckland, New Zealand
   format: 'https://conferences.miccai.org/2026/en/PAPER-SUBMISSION-GUIDELINES.html'
   format_type: MICCAI LNCS LaTeX/Word 模板
   format_type_en: MICCAI LNCS template
@@ -878,7 +878,7 @@
   h5: 98
   ccfddl: miccai
   track:
-  estimated: true
+  estimated: false
   note: MICCAI 2026 (Strasbourg, Sep 27 – Oct 1) 截稿 2/26 已过;2027 届预计 2027 年 2 月截稿
   note_en: MICCAI 2026 (Strasbourg, Sep 27 – Oct 1) deadline passed (Feb 26); 2027 deadline expected ~February 2027
 
