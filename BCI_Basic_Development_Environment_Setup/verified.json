@@ -1,32 +1,35 @@
 {
   "last_run": {
-    "date": "2026-11-30",
-    "run_url": "https://github.com/LarryYiGuo/BCI_Conference_Deadlines/actions/runs/46470557984",
-    "passed": false,
+    "date": "2026-12-07",
+    "run_url": "https://github.com/LarryYiGuo/BCI_Conference_Deadlines/actions/runs/47877449388",
+    "passed": true,
     "os": {
       "Linux": {
         "passed": true,
         "device": "cpu",
         "python": "3.11.18",
-        "elapsed": 4.5,
+        "elapsed": 5.7,
         "failed": []
       },
       "macOS": {
-        "passed": false,
-        "missing": true
+        "passed": true,
+        "device": "mps",
+        "python": "3.11.18",
+        "elapsed": 25.0,
+        "failed": []
       },
       "Windows": {
         "passed": true,
         "device": "cpu",
         "python": "3.11.18",
-        "elapsed": 8.9,
+        "elapsed": 7.5,
         "failed": []
       }
     }
   },
   "verified": {
-    "date": "2026-11-23",
-    "run_url": "https://github.com/LarryYiGuo/BCI_Conference_Deadlines/actions/runs/45214235752",
+    "date": "2026-12-07",
+    "run_url": "https://github.com/LarryYiGuo/BCI_Conference_Deadlines/actions/runs/47877449388",
     "platforms": [
       "Linux",
       "Windows",
@@ -38,15 +41,15 @@
       "macOS": "mps"
     },
     "versions": {
-      "braindecode": "2.0.0",
+      "braindecode": "2.1.0",
       "h5py": "3.16.0",
       "ipykernel": "7.4.0",
-      "jupyterlab": "4.6.6",
+      "jupyterlab": "4.6.7",
       "matplotlib": "3.11.2",
       "mne": "1.13.2",
       "moabb": "1.7.2",
       "numpy": "2.4.6",
-      "pandas": "3.1.1",
+      "pandas": "3.1.2",
       "pyriemann": "0.12",
       "python": "3.11.18",
       "scikit-learn": "1.9.1",
@@ -56,6 +59,22 @@
     }
   },
   "history": [
+    {
+      "date": "2026-12-07",
+      "passed": true,
+      "run_url": "https://github.com/LarryYiGuo/BCI_Conference_Deadlines/actions/runs/47877449388",
+      "os": {
+        "Linux": true,
+        "macOS": true,
+        "Windows": true
+      },
+      "key": {
+        "mne": "1.13.2",
+        "braindecode": "2.1.0",
+        "moabb": "1.7.2",
+        "torch": "2.14.1"
+      }
+    },
     {
       "date": "2026-11-30",
       "passed": false,
