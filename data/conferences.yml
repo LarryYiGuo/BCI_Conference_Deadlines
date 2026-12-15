@@ -178,13 +178,13 @@
   title: UAI
   year: 2027
   full_name: Conference on Uncertainty in Artificial Intelligence
-  link: 'https://www.auai.org/'
-  deadline: '2027-02-24 23:59'
+  link: 'https://www.auai.org/uai2027/'
+  deadline: '2027-02-26 23:59'
   abstract_deadline:
   tz: '-12:00'
   tz_label: AoE
-  date: Aug 2027
-  place: TBD
+  date: August 17-19, 2027
+  place: Toronto, Canada
   format: 'https://www.auai.org/uai2026/submission_instructions'
   format_type: UAI LaTeX 模板/投稿格式说明
   format_type_en: UAI submission format
@@ -194,7 +194,7 @@
   h5: 50
   ccfddl: uai
   track:
-  estimated: true
+  estimated: false
   note: UAI 2026 (Amsterdam) 截稿已过;按往年 2 月下旬规律推测
   note_en: UAI 2026 (Amsterdam) deadline passed; estimated from the usual late-February pattern
 
@@ -348,13 +348,13 @@
   title: ECML PKDD
   year: 2027
   full_name: European Conference on Machine Learning and Principles and Practice of Knowledge Discovery in Databases
-  link: 'https://ecmlpkdd.org/'
+  link: 'https://ecmlpkdd.org/2027/'
   deadline: '2027-03-12 23:59'
   abstract_deadline: '2027-03-05 23:59'
   tz: '-12:00'
   tz_label: AoE
-  date: Sep 2027
-  place: TBD
+  date: August 30 - September 3, 2027
+  place: Eindhoven, The Netherlands
   format: 'https://ecmlpkdd.org/2026/submissions-research-track/'
   format_type: Springer LNCS 模板
   format_type_en: Springer LNCS template
@@ -363,8 +363,8 @@
   core: A
   h5: 41
   ccfddl: pkdd
-  track:
-  estimated: true
+  track: Research track
+  estimated: false
   note: 2026 届 (Naples) 截稿已过;另有 Journal Track 滚动投稿,预计 2026 秋再开
   note_en: 2026 edition (Naples) deadline passed; rolling Journal Track expected to reopen fall 2026
 
