@@ -1,14 +1,14 @@
 {
   "last_run": {
-    "date": "2026-12-21",
-    "run_url": "https://github.com/LarryYiGuo/BCI_Conference_Deadlines/actions/runs/50809633377",
+    "date": "2026-12-28",
+    "run_url": "https://github.com/LarryYiGuo/BCI_Conference_Deadlines/actions/runs/52317128038",
     "passed": false,
     "os": {
       "Linux": {
         "passed": true,
         "device": "cpu",
         "python": "3.11.18",
-        "elapsed": 3.6,
+        "elapsed": 4.2,
         "failed": []
       },
       "macOS": {
@@ -19,7 +19,7 @@
         "passed": true,
         "device": "cpu",
         "python": "3.11.18",
-        "elapsed": 9.6,
+        "elapsed": 8.1,
         "failed": []
       }
     }
@@ -56,6 +56,22 @@
     }
   },
   "history": [
+    {
+      "date": "2026-12-28",
+      "passed": false,
+      "run_url": "https://github.com/LarryYiGuo/BCI_Conference_Deadlines/actions/runs/52317128038",
+      "os": {
+        "Linux": true,
+        "macOS": false,
+        "Windows": true
+      },
+      "key": {
+        "mne": "1.13.2",
+        "braindecode": "2.1.0",
+        "moabb": "1.7.2",
+        "torch": "2.14.1"
+      }
+    },
     {
       "date": "2026-12-21",
       "passed": false,
