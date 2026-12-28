@@ -229,11 +229,11 @@
   year: 2027
   full_name: ACM SIGKDD Conference on Knowledge Discovery and Data Mining
   link: 'https://kdd2027.kdd.org/'
-  deadline: 'TBD'
-  abstract_deadline:
+  deadline: '2027-01-25 23:59'
+  abstract_deadline: 2027-01-18 23:59
   tz: '-12:00'
   tz_label: AoE
-  date: August 2027 (exact dates TBD)
+  date: August 1-5, 2027
   place: San Jose, California, USA
   format: 'https://kdd2027.kdd.org/research-track-call-for-papers/'
   format_type: ACM sigconf 模板(CFP formatting 段)
@@ -243,8 +243,8 @@
   core: A*
   h5: 124
   ccfddl: sigkdd
-  track:
-  estimated: true
+  track: 2nd round of 2 total rounds
+  estimated: false
   note: 每年两个 cycle(8 月 / 次年 2 月);按 KDD 2026 Cycle 1 规律推测
   note_en: Two cycles per year (Aug / following Feb); estimated from the KDD 2026 Cycle 1 pattern
 
@@ -520,12 +520,12 @@
   title: ICCV
   year: 2027
   full_name: IEEE/CVF International Conference on Computer Vision
-  link: 'https://iccv.thecvf.com/'
-  deadline: '2027-03-08 23:59'
-  abstract_deadline: '2027-03-01 23:59'
+  link: 'https://iccv.thecvf.com/Conferences/2027'
+  deadline: '2027-03-11 23:59'
+  abstract_deadline: '2027-03-04 23:59'
   tz: '-12:00'
   tz_label: AoE
-  date: Oct 2–8, 2027
+  date: October 5-7, 2027
   place: Hong Kong, China
   format: 'https://github.com/cvpr-org/author-kit'
   format_type: CVF author kit (LaTeX)
@@ -536,7 +536,7 @@
   h5: 256
   ccfddl: iccv
   track:
-  estimated: true
+  estimated: false
   note: 地点香港、10 月初会期已确认;截稿按 ICCV 2025 规律推测
   note_en: Hong Kong & early-October dates confirmed; deadline estimated from the ICCV 2025 pattern
 
