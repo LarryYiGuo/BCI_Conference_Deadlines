@@ -118,6 +118,7 @@ details.more>summary:hover{color:var(--c)}
 /* 模拟器 */
 .ctl{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;margin:.45rem 0}
 .ctl .k{font-family:var(--mono);font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-muted);min-width:5.2rem}
+.ctl-note{font-family:var(--mono);font-size:.62rem;letter-spacing:.02em;color:var(--ink-muted);margin-left:.5rem}
 .seg{display:inline-flex;border:1px solid var(--hair)}
 .seg button{font-family:var(--mono);font-size:.66rem;letter-spacing:.03em;color:var(--ink-dim);background:none;border:0;padding:.32rem .7rem;cursor:pointer;white-space:nowrap}
 .seg button+button{border-left:1px solid var(--hair)}
@@ -187,6 +188,7 @@ footer{padding:3rem 0 4rem;border-top:1px solid var(--hair);margin-top:3.2rem}
   .ent-n .v{font-size:1.15rem}
   .sim2{grid-template-columns:1fr}
   .ctl .k{min-width:100%}
+  .ctl-note{margin-left:0}
 }
 </style>
 </head>
@@ -230,6 +232,10 @@ footer{padding:3rem 0 4rem;border-top:1px solid var(--hair);margin-top:3.2rem}
       <span class="k" style="min-width:auto;margin-left:.8rem"><span class="zh">纵轴</span><span class="en">Scale</span></span>
       <select class="tool" id="sc"><option value="50">±50 µV</option><option value="100" selected>±100 µV</option><option value="200">±200 µV</option></select>
       <a class="go-sec" href="#filt"><span class="zh">三种设置有什么区别</span><span class="en">How the three differ</span></a>
+    </div>
+    <div class="ctl"><span class="k"><span class="zh">工频</span><span class="en">Mains</span></span>
+      <span class="seg" id="hzSeg"><button data-hz="50" class="on">50 Hz</button><button data-hz="60">60 Hz</button></span>
+      <span class="ctl-note"><span class="zh">中国、英国、欧洲 50 Hz，北美 60 Hz。陷波滤波跟着一起换，波形重新生成。</span><span class="en">50 Hz in China, the UK and Europe, 60 Hz in North America. The notch follows, and the signal is regenerated.</span></span>
     </div>
     <div class="ctl"><span class="k"><span class="zh">触发一次</span><span class="en">One-off</span></span>
       <button class="tool" data-t="blink"><span class="zh">眨眼</span><span class="en">Blink</span></button><button class="tool" data-t="left"><span class="zh">向左看</span><span class="en">Look left</span></button><button class="tool" data-t="right"><span class="zh">向右看</span><span class="en">Look right</span></button><button class="tool" data-t="pop"><span class="zh">C4 电极跳变</span><span class="en">C4 electrode pop</span></button><button class="tool" data-t="move"><span class="zh">头动</span><span class="en">Head movement</span></button><button class="tool" data-t="ref"><span class="zh">参考跳变</span><span class="en">Reference jump</span></button><button class="tool" data-t="square"><span class="zh">C4/T8 方波</span><span class="en">C4/T8 square wave</span></button>
@@ -354,12 +360,13 @@ const PK=[1.0,1.0,1.0,1.1,1.1,1.0,1.0,1.2];
 const AO=[4,5,5,9,9,5,5,10],AC=[8,10,10,14,14,10,10,28],LN=[20,18,22,19,21,24,23,18];
 const W={blink:[1,.45,.45,.15,.15,.08,.08,.02],emg:[6,28,28,8,8,95,95,6],ecg:[20,26,26,26,26,110,85,30],sweat:[170,140,140,90,90,100,100,65],move:[1,.9,1.1,.8,.85,1.2,1.1,.7]};
 const PINK=4;
+let HZ=50; /* 工频:50 或 60,噪声和陷波共用 */
 let seed=3;const R=()=>(seed=(seed*16807)%2147483647)/2147483647;
 const g=()=>{let u=R()||1e-9,v=R();return Math.sqrt(-2*Math.log(u))*Math.cos(6.2832*v)};
 function bq(t,f0,Q){const w0=2*Math.PI*f0/FS,c=Math.cos(w0),a=Math.sin(w0)/(2*Q);let b;
  if(t==='lp')b=[(1-c)/2,1-c,(1-c)/2];else if(t==='hp')b=[(1+c)/2,-(1+c),(1+c)/2];else b=[1,-2*c,1];
  const a0=1+a;return{b:b.map(x=>x/a0),a1:-2*c/a0,a2:(1-a)/a0,x1:0,x2:0,y1:0,y2:0}}
-const chain=hp=>[bq('n',50,8),bq('hp',hp,.5412),bq('hp',hp,1.3066),bq('lp',50,.5412),bq('lp',50,1.3066)];
+const chain=hp=>[bq('n',HZ,8),bq('hp',hp,.5412),bq('hp',hp,1.3066),bq('lp',50,.5412),bq('lp',50,1.3066)];
 function run(fs,x){for(const f of fs){const y=f.b[0]*x+f.b[1]*f.x1+f.b[2]*f.x2-f.a1*f.y1-f.a2*f.y2;f.x2=f.x1;f.x1=x;f.y2=f.y1;f.y1=y;x=y}return x}
 function pink(q){const w=g();q.b0=.99886*q.b0+w*.0555179;q.b1=.99332*q.b1+w*.0750759;q.b2=.969*q.b2+w*.153852;q.b3=.8665*q.b3+w*.3104856;q.b4=.55*q.b4+w*.5329522;q.b5=-.7616*q.b5-w*.016898;const o=q.b0+q.b1+q.b2+q.b3+q.b4+q.b5+q.b6+w*.5362;q.b6=w*.115926;return o}
 const S={s:0,w:0,closed:false,emg:false,ecg:false,sweat:false,off:false,ev:[],
@@ -375,7 +382,7 @@ function step(){const t=S.s/FS;
  CH.forEach((c,i)=>{const q=S.st[i];
   q.d=q.d*.999+g()*.5;q.A+=((S.closed?AC[i]:AO[i])-q.A)*.004;
   const am=.65+.35*Math.sin(6.2832*.35*t+q.pm);
-  let x=q.d+PINK*PK[i]*pink(q)+q.A*am*Math.sin(6.2832*(i===3||i===4?11:10)*t+q.pa)+3*Math.sin(6.2832*20*t+q.pb)+LN[i]*Math.sin(6.2832*50*t);
+  let x=q.d+PINK*PK[i]*pink(q)+q.A*am*Math.sin(6.2832*(i===3||i===4?11:10)*t+q.pa)+3*Math.sin(6.2832*20*t+q.pb)+LN[i]*Math.sin(6.2832*HZ*t);
   if(emgEnv>0.01){q.e1=g();x+=W.emg[i]*emgEnv*(q.e1-0.6*q.eprev||0);q.eprev=q.e1}
   if(S.ecg)x+=W.ecg[i]*qrs;
   if(S.sweatA>0.01)x+=W.sweat[i]*S.sweatA*(Math.sin(6.2832*.22*t+i*.4)+.4*Math.sin(6.2832*.09*t+i));
@@ -386,11 +393,13 @@ function step(){const t=S.s/FS;
    else if(e.type==='ref'&&dt>=0)x-=90*Math.exp(-dt/.35);
    else if(e.type==='square'&&(i===4||i===6)&&dt>=0&&dt<.08)x+=60;
    else if(e.type==='move'&&dt>=0&&dt<1.6){const h=Math.sin(Math.PI*dt/1.6)**2;x+=W.move[i]*h*(125*Math.sin(6.2832*1.1*dt+.5)+80*Math.sin(6.2832*2.3*dt+1.7)+40*Math.sin(6.2832*.6*dt))}}
-  if(S.off&&i===6){q.off=q.off*.9995+g()*4;x+=q.off+300*Math.sin(6.2832*50*t+.3)+25*g()}
+  if(S.off&&i===6){q.off=q.off*.9995+g()*4;x+=q.off+300*Math.sin(6.2832*HZ*t+.3)+25*g()}
   S.buf[0][i][S.w]=x;S.buf[1][i][S.w]=run(S.F[0][i],x);S.buf[2][i][S.w]=run(S.F[1][i],x)});
  S.ev=S.ev.filter(e=>t-e.t0<3);S.w=(S.w+1)%N;S.s++}
+/* 换工频:滤波器按新频率重建,缓冲区整段重新合成,5 秒窗口里不会混着两种工频 */
+function setMains(hz){HZ=hz;S.F=[CH.map(()=>chain(.5)),CH.map(()=>chain(5))];S.ev=[];for(let k=0;k<N*2;k++)step()}
 const hw=[...Array(NF)].map((_,n)=>.54-.46*Math.cos(2*Math.PI*n/(NF-1))),hs=hw.reduce((a,b)=>a+b,0);
-function spec(b){const o=[];for(let k=0;k<=62;k++){let re=0,im=0;for(let n=0;n<NF;n++){const v=b[(S.w-NF+n+N)%N]*hw[n],ph=2*Math.PI*k*n/NF;re+=v*Math.cos(ph);im-=v*Math.sin(ph)}o.push(2*Math.hypot(re,im)/hs)}return o}
+function spec(b){const o=[];for(let k=0;k<=72;k++){let re=0,im=0;for(let n=0;n<NF;n++){const v=b[(S.w-NF+n+N)%N]*hw[n],ph=2*Math.PI*k*n/NF;re+=v*Math.cos(ph);im-=v*Math.sin(ph)}o.push(2*Math.hypot(re,im)/hs)}return o}
 const BD=[[1,4,'δ 1–4'],[4,8,'θ 4–8'],[8,13,'α 8–13'],[13,30,'β 13–30'],[30,55,'γ 30–55']];
 const bandsOf=sp=>BD.map(([a,b])=>{let p=0;sp.forEach((v,k)=>{const f=k*FS/NF;if(f>=a&&f<b)p+=v*v/2});return p});
 /* ── 事件标记与提示 ── */
@@ -434,13 +443,13 @@ function drawTS(){const H=320,[x,Wd]=prep(document.getElementById('ts'),H),pl=52
  x.fillStyle=MUTED;x.textAlign='center';[-5,-4,-3,-2,-1,0].forEach(s=>x.fillText(s+'s',pl+(s+5)/5*(Wd-pl-14)+7,H-3));
  }
 function drawSpec(){const H=220,[x,Wd]=prep(document.getElementById('ff'),H),pl=48,pb=18,lo=-1,hi=2.7;
- const X=f=>pl+f/60*(Wd-pl-6),Y=v=>8+(hi-Math.max(lo,Math.min(hi,Math.log10(Math.max(v,1e-3)))))/(hi-lo)*(H-pb-8);
+ const X=f=>pl+f/70*(Wd-pl-6),Y=v=>8+(hi-Math.max(lo,Math.min(hi,Math.log10(Math.max(v,1e-3)))))/(hi-lo)*(H-pb-8);
  x.font=MONO;x.strokeStyle=HAIR;x.lineWidth=1;[100,10,1,.1].forEach(v=>{x.beginPath();x.moveTo(pl,Y(v));x.lineTo(Wd,Y(v));x.stroke()});
  x.fillStyle=MUTED;x.textAlign='right';[[100,'100 µV'],[10,'10'],[1,'1'],[.1,'0.1']].forEach(([v,l])=>x.fillText(l,pl-5,Y(v)+4));
- x.textAlign='center';[0,10,20,30,40,50,60].forEach(f=>x.fillText(f+(f===60?' Hz':''),X(f),H-3));
+ x.textAlign='center';[0,10,20,30,40,50,60].forEach(f=>x.fillText(f,X(f),H-3));x.textAlign='right';x.fillText('70 Hz',Wd,H-3);
  const P=[],order=[...CH.keys()].filter(i=>i!==sel);if(sel>=0)order.push(sel);
  order.forEach(i=>{const sp=spec(S.buf[mode][i]);P[i]=bandsOf(sp);x.strokeStyle=COL[i];x.globalAlpha=sel<0?.85:(sel===i?1:.2);x.lineWidth=sel===i?2.2:1.1;x.beginPath();
-  sp.forEach((v,k)=>{const f=k*FS/NF;if(f>60)return;k?x.lineTo(X(f),Y(v)):x.moveTo(X(f),Y(v))});x.stroke()});x.globalAlpha=1;
+  sp.forEach((v,k)=>{const f=k*FS/NF;if(f>70)return;k?x.lineTo(X(f),Y(v)):x.moveTo(X(f),Y(v))});x.stroke()});x.globalAlpha=1;
  bs=bs?bs.map((row,i)=>row.map((o,j)=>.8*o+.2*P[i][j])):P}
 function drawHM(){const H=170,[x,Wd]=prep(document.getElementById('hm'),H),pl=76,top=20,cw=(Wd-pl)/8,ch=(H-top)/5;x.font=MONO;x.textAlign='center';
  CH.forEach((c,i)=>{x.fillStyle=COL[i];x.fillText(c,pl+cw*i+cw/2,13)});
@@ -453,6 +462,8 @@ function drawHM(){const H=170,[x,Wd]=prep(document.getElementById('hm'),H),pl=76
 const scCap=()=>document.getElementById('scCap').innerHTML=T2('纵轴每道 ±'+SC+' µV','±'+SC+' µV per trace');
 document.getElementById('sc').onchange=e=>{SC=+e.target.value;scCap()};scCap();
 document.querySelectorAll('#modeSeg button').forEach(b=>b.onclick=()=>{mode=+b.dataset.m;bs=null;document.querySelectorAll('#modeSeg button').forEach(o=>o.classList.toggle('on',o===b));hint()});
+document.querySelectorAll('#hzSeg button').forEach(b=>b.onclick=()=>{if(+b.dataset.hz===HZ)return;setMains(+b.dataset.hz);MK.length=0;lastEv=null;bs=null;
+ document.querySelectorAll('#hzSeg button').forEach(o=>o.classList.toggle('on',o===b));hint();drawTS();drawSpec();drawHM();drawHead()});
 document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{trig(b.dataset.t);mark(b.dataset.t)});
 document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const k=b.dataset.g;S[k]=!S[k];b.classList.toggle('on',S[k]);mark(k,S[k]);if(!S[k]){lastEv=null;hint()}});
 const pb=document.getElementById('pauseBtn');pb.onclick=()=>{paused=!paused;pb.innerHTML=paused?T2('继续','Resume'):T2('暂停','Pause');pb.classList.toggle('on',paused);last=performance.now()};
@@ -468,12 +479,12 @@ const ORDER=[
  [['点「眨眼」，再切换滤波','Press Blink, then switch filters'],['在 0.5–50 Hz 下，Fp1 最大，越往后越小，后面还跟着一个反向下冲，那是高通造成的。切到原始，下冲消失。切到 5–50 Hz，眨眼几乎看不见了，但它还在数据里。OpenBCI 默认就是 5–50 Hz：屏幕干净，不等于数据干净。','At 0.5–50 Hz, Fp1 is largest and the blink fades towards the back, followed by a reverse dip caused by the high-pass. Switch to raw and the dip goes. Switch to 5–50 Hz and the blink almost disappears, yet it is still in the data. 5–50 Hz is the OpenBCI default: a clean screen is not clean data.']],
  [['点「向左看」和「向右看」','Press Look left and Look right'],['F7 和 F8 一上一下，方向相反。这对反向的台阶就是水平眼动的标志。','F7 and F8 step in opposite directions. That pair of opposite steps is the signature of a horizontal eye movement.']],
  [['打开「咬牙」，看热力格','Turn on Jaw clench and watch the heat map'],['T7、T8 的 β 和 γ 明显变深，三种滤波下都一样；O1 几乎不变。肌电是宽频的，滤波去不掉。','T7 and T8 darken in beta and gamma under all three filters, while O1 barely changes. Muscle noise is broadband, so filtering cannot remove it.']],
- [['打开「T8 脱落」，再切换滤波','Turn on T8 detached, then switch filters'],['原始模式下 T8 的名字变红。切到滤波，50 Hz 被滤掉，T8 看起来只是毛糙一点。坏通道被滤波伪装成了好通道，这是最危险的情况。','In raw mode T8’s name turns red. With a filter on, the 50 Hz is gone and T8 just looks a little rough. Filtering has disguised a bad channel as a good one, the most dangerous case.']],
+ [['打开「T8 脱落」，再切换滤波','Turn on T8 detached, then switch filters'],['原始模式下 T8 的名字变红。切到滤波，工频被滤掉，T8 看起来只是毛糙一点。坏通道被滤波伪装成了好通道，这是最危险的情况。','In raw mode T8’s name turns red. With a filter on, the mains noise is gone and T8 just looks a little rough. Filtering has disguised a bad channel as a good one, the most dangerous case.']],
  [['点「参考跳变」，再点「眨眼」对比','Press Reference jump, then Blink, and compare'],['两个都是额部的大偏转。区别在离眼睛最远的 O1：眨眼在 O1 几乎没有，参考跳变 8 个通道一样大。真实记录里的例子：'+goLinks(['2-1','3-3','4-2']),'Both are large frontal deflections. The difference is at O1, farthest from the eyes: a blink barely reaches O1, while a reference jump is the same size on all 8 channels. Real examples: '+goLinks(['2-1','3-3','4-2'])]],
  [['打开「闭眼」','Turn on Eyes closed'],['O1 的 α 慢慢升高，热力格里只有 O1 的 α 那一格变深。这是真的脑信号，可以和上面几种伪迹对照。','Alpha at O1 slowly rises; in the heat map only O1’s alpha cell darkens. This is a real brain signal, to compare with the artifacts above.']]];
 const kbs=a=>a.map(e=>`<span class="kb">${TT(e)}</span>`).join('');
 const ART=[
- {nm:['工频 50 Hz','50 Hz mains'],ok:true,at:[['全部','all']],look:['波形变成粗粗的一条带子，频谱在 50 Hz 有尖峰。','The trace turns into a thick band; the spectrum spikes at 50 Hz.'],fix:['陷波滤波；检查接地。','Notch filter; check the ground.']},
+ {nm:['工频 50 / 60 Hz','50 / 60 Hz mains'],ok:true,at:[['全部','all']],look:['波形变成粗粗的一条带子，频谱在当地的工频处有尖峰。','The trace turns into a thick band; the spectrum spikes at the local mains frequency.'],fix:['陷波滤波；检查接地。','Notch filter; check the ground.']},
  {nm:['出汗漂移','Sweat drift'],ok:true,at:[['全部','all'],['额部最大','largest frontally']],look:['几秒一个周期的大幅慢波，基线整体上下漂。','Large slow waves every few seconds; the whole baseline drifts.'],fix:['0.5 Hz 左右的高通能去掉大部分；保持环境凉爽。','A high-pass around 0.5 Hz removes most of it; keep the room cool.']},
  {nm:['眨眼','Blink'],ok:false,at:['Fp1','F7','F8'],look:['约 0.3 秒、上百 µV 的正向鼓包，离眼睛越近越大。','A positive bump of about 0.3 s and over 100 µV, larger closer to the eyes.'],fix:['用 ICA 去除。它的能量在 1–3 Hz，和 δ、θ 重叠；高通只会把它滤成怪形状。','Remove with ICA. Its energy sits at 1–3 Hz, overlapping delta and theta; a high-pass only distorts it.'],ex:['1-1','1-2','3-2','3-5','4-1']},
  {nm:['眼动','Eye movement'],ok:false,at:['F7','F8'],look:['左右看时，F7 和 F8 出现方向相反的台阶。','Looking sideways gives opposite steps at F7 and F8.'],fix:['用 ICA 去除。','Remove with ICA.'],ex:['1-1','1-4','4-4']},
@@ -598,7 +609,7 @@ const AMP=[
 document.getElementById('ampList').innerHTML=AMP.map(a=>row('#7C3AED',T2('实测','Measured'),a[1],'sm',TT(a[2]),TT(a[0]),'',TT(a[3]))).join('');
 const FILT=[
  [['原始','Raw'],'—',['不做滤波，工频、漂移、眨眼都原样显示。','No filtering; mains, drift and blinks all show as they are.']],
- [['0.5–50 Hz','0.5–50 Hz'],'0.5',['50 Hz 陷波加 0.5–50 Hz 带通。漂移和工频没了，眨眼和眼动基本保留，但后面会跟一个反向下冲。离线分析常用的高通就在 0.1–1 Hz。','A 50 Hz notch plus a 0.5–50 Hz band-pass. Drift and mains are gone; blinks and eye movements mostly remain, followed by a reverse dip. Offline analyses usually high-pass at 0.1–1 Hz.']],
+ [['0.5–50 Hz','0.5–50 Hz'],'0.5',['工频陷波（50 或 60 Hz）加 0.5–50 Hz 带通。漂移和工频没了，眨眼和眼动基本保留，但后面会跟一个反向下冲。离线分析常用的高通就在 0.1–1 Hz。','A mains notch (50 or 60 Hz) plus a 0.5–50 Hz band-pass. Drift and mains are gone; blinks and eye movements mostly remain, followed by a reverse dip. Offline analyses usually high-pass at 0.1–1 Hz.']],
  [['5–50 Hz','5–50 Hz'],'5',['OpenBCI 界面的默认值：带通 5–50 Hz，4 阶 Butterworth，只正向滤一次。低于 5 Hz 的内容几乎全没了，包括眨眼和 δ。','The OpenBCI GUI default: a 5–50 Hz band-pass, 4th-order Butterworth, one forward pass. Almost everything below 5 Hz is gone, blinks and delta included.']]];
 document.getElementById('filtList').innerHTML=FILT.map(f=>row('#0E7490',T2('高通','High-pass'),f[1],'',f[1]==='—'?'':'Hz',TT(f[0]),'',TT(f[2]))).join('');
 const SRC=[
