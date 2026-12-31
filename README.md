@@ -57,6 +57,8 @@ per-venue **recent-paper index**. Editorial style inspired by
   plus twelve common artifacts and states in real time; switch between raw, 0.5–50 Hz and 5–50 Hz
   (the OpenBCI default) to see each one in the waveform, spectrum and band-power map; mains noise
   can be set to 50 or 60 Hz, and the notch filter follows
+- Export the 5 s on screen as CSV: the 8 mixed channels plus the same 8 channels of clean EEG
+  (250 Hz, µV, unfiltered), to measure artifact removal in MNE-Python
 - Four tabs: **simulator** · **removal** (what filtering can and cannot remove, and what to do with the
   rest) · **real recordings** (four annotated 32-channel screenshots, boxes linked to the artifact list) ·
   **notes & sources**
@@ -154,6 +156,8 @@ MIT
 - [`EEG_Artifact_Simulator/`](EEG_Artifact_Simulator/)(中文 / 英文,**Beta,还在测试**)用 8 个电极、250 Hz 实时合成背景脑电和十二种常见伪迹与状态,
   在原始 / 0.5–50 Hz / 5–50 Hz(OpenBCI 默认)三种滤波之间切换,看它们在波形、频谱和频段功率上的样子;
   工频可选 50 或 60 Hz,陷波滤波跟着换
+- 屏幕上的 5 秒可以导出成 CSV:8 列混合信号,加同一时刻的 8 列干净脑电(250 Hz,µV,未滤波),
+  可以在 MNE-Python 里量去伪迹的效果
 - 分四页:**模拟器** · **去伪迹**(哪些能靠滤波去掉、其余怎么处理) · **实图分析**(四张 32 导截图逐个标注,
   标注框与伪迹清单互相跳转) · **其他**(电极选择、幅度校准、来源)
 - **模拟器是合成信号,不是真实数据**;实图分析的标注是读截图得出的

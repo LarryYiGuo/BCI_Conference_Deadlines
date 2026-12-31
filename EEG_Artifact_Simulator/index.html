@@ -119,6 +119,10 @@ details.more>summary:hover{color:var(--c)}
 .ctl{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;margin:.45rem 0}
 .ctl .k{font-family:var(--mono);font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-muted);min-width:5.2rem}
 .ctl-note{font-family:var(--mono);font-size:.62rem;letter-spacing:.02em;color:var(--ink-muted);margin-left:.5rem}
+details.csv{margin:.2rem 0 0;border-top:0;max-width:74ch}
+details.csv>summary{padding:.3rem 0}
+details.csv .ctl-note{margin-left:0;line-height:1.7}
+pre.code{font-family:var(--mono);font-size:.72rem;line-height:1.7;background:var(--bg2);border:1px solid var(--hair);padding:.8rem 1rem;overflow-x:auto;margin:.3rem 0 .5rem;color:var(--ink);white-space:pre}
 .seg{display:inline-flex;border:1px solid var(--hair)}
 .seg button{font-family:var(--mono);font-size:.66rem;letter-spacing:.03em;color:var(--ink-dim);background:none;border:0;padding:.32rem .7rem;cursor:pointer;white-space:nowrap}
 .seg button+button{border-left:1px solid var(--hair)}
@@ -243,6 +247,20 @@ footer{padding:3rem 0 4rem;border-top:1px solid var(--hair);margin-top:3.2rem}
     <div class="ctl"><span class="k"><span class="zh">持续开关</span><span class="en">On / off</span></span>
       <button class="tool" data-g="emg"><span class="zh">咬牙</span><span class="en">Jaw clench</span></button><button class="tool" data-g="ecg"><span class="zh">心电</span><span class="en">ECG</span></button><button class="tool" data-g="sweat"><span class="zh">出汗漂移</span><span class="en">Sweat drift</span></button><button class="tool" data-g="off"><span class="zh">T8 脱落</span><span class="en">T8 detached</span></button><button class="tool" data-g="closed"><span class="zh">闭眼</span><span class="en">Eyes closed</span></button>
     </div>
+    <div class="ctl"><span class="k"><span class="zh">导出</span><span class="en">Export</span></span>
+      <button class="tool" id="csvBtn"><span class="zh">下载 CSV</span><span class="en">Download CSV</span></button>
+      <span class="ctl-note"><span class="zh">屏幕上这 5 秒：8 列混合信号，8 列干净脑电。都没滤波，单位 µV。</span><span class="en">The 5 s on screen: 8 columns of mixed signal, 8 of clean EEG. Unfiltered, in µV.</span></span>
+    </div>
+    <details class="more csv"><summary><span class="zh">在 MNE 里读这个文件</span><span class="en">Load the file in MNE</span></summary>
+<pre class="code">import mne, pandas as pd
+
+df = pd.read_csv("eeg_artifact_sim_mains50.csv")
+ch = ["Fp1", "F7", "F8", "C3", "C4", "T7", "T8", "O1"]
+info = mne.create_info(ch, sfreq=250, ch_types="eeg")
+mixed = mne.io.RawArray(df[ch].to_numpy().T * 1e-6, info)
+clean = mne.io.RawArray(df[[c + "_clean" for c in ch]].to_numpy().T * 1e-6, info)</pre>
+    <div class="ctl-note"><span class="zh">乘 1e-6 是因为 MNE 用伏特。比较误差时，对 mixed 和 clean 用同样的滤波，否则会把滤波本身的改变也算成误差。</span><span class="en">MNE works in volts, hence 1e-6. When measuring error, filter mixed and clean the same way, or the filter’s own effect counts as error.</span></div>
+    </details>
     <div class="hint-line" id="hint"></div>
 
     <div class="panel-cap"><span class="zh">时间序列 · 最近 5 秒</span><span class="en">Time series · last 5 s</span> <span class="hint" id="scCap"></span><span class="hint"><span class="zh">通道名变红＝信号异常大</span><span class="en">red name = abnormally large</span></span></div>
@@ -370,7 +388,7 @@ const chain=hp=>[bq('n',HZ,8),bq('hp',hp,.5412),bq('hp',hp,1.3066),bq('lp',50,.5
 function run(fs,x){for(const f of fs){const y=f.b[0]*x+f.b[1]*f.x1+f.b[2]*f.x2-f.a1*f.y1-f.a2*f.y2;f.x2=f.x1;f.x1=x;f.y2=f.y1;f.y1=y;x=y}return x}
 function pink(q){const w=g();q.b0=.99886*q.b0+w*.0555179;q.b1=.99332*q.b1+w*.0750759;q.b2=.969*q.b2+w*.153852;q.b3=.8665*q.b3+w*.3104856;q.b4=.55*q.b4+w*.5329522;q.b5=-.7616*q.b5-w*.016898;const o=q.b0+q.b1+q.b2+q.b3+q.b4+q.b5+q.b6+w*.5362;q.b6=w*.115926;return o}
 const S={s:0,w:0,closed:false,emg:false,ecg:false,sweat:false,off:false,ev:[],
- buf:[0,1,2].map(()=>CH.map(()=>new Float32Array(N))),F:[CH.map(()=>chain(.5)),CH.map(()=>chain(5))],
+ buf:[0,1,2].map(()=>CH.map(()=>new Float32Array(N))),clean:CH.map(()=>new Float32Array(N)),F:[CH.map(()=>chain(.5)),CH.map(()=>chain(5))],
  st:CH.map(()=>({d:0,A:5,pa:R()*6,pb:R()*6,pm:R()*6,e1:0,off:0,b0:0,b1:0,b2:0,b3:0,b4:0,b5:0,b6:0})),sweatA:0,emgA:0};
 function trig(type){S.ev.push({type,t0:S.s/FS})}
 function blinkW(dt){if(dt<0||dt>0.7)return 0;const s=dt<.12?.06:.13;return Math.exp(-((dt-.12)**2)/(2*s*s))}
@@ -382,7 +400,9 @@ function step(){const t=S.s/FS;
  CH.forEach((c,i)=>{const q=S.st[i];
   q.d=q.d*.999+g()*.5;q.A+=((S.closed?AC[i]:AO[i])-q.A)*.004;
   const am=.65+.35*Math.sin(6.2832*.35*t+q.pm);
-  let x=q.d+PINK*PK[i]*pink(q)+q.A*am*Math.sin(6.2832*(i===3||i===4?11:10)*t+q.pa)+3*Math.sin(6.2832*20*t+q.pb)+LN[i]*Math.sin(6.2832*HZ*t);
+  const eeg=q.d+PINK*PK[i]*pink(q)+q.A*am*Math.sin(6.2832*(i===3||i===4?11:10)*t+q.pa)+3*Math.sin(6.2832*20*t+q.pb);
+  S.clean[i][S.w]=eeg; /* 只有背景脑电;下面加的工频和伪迹都不进这一份 */
+  let x=eeg+LN[i]*Math.sin(6.2832*HZ*t);
   if(emgEnv>0.01){q.e1=g();x+=W.emg[i]*emgEnv*(q.e1-0.6*q.eprev||0);q.eprev=q.e1}
   if(S.ecg)x+=W.ecg[i]*qrs;
   if(S.sweatA>0.01)x+=W.sweat[i]*S.sweatA*(Math.sin(6.2832*.22*t+i*.4)+.4*Math.sin(6.2832*.09*t+i));
@@ -396,6 +416,10 @@ function step(){const t=S.s/FS;
   if(S.off&&i===6){q.off=q.off*.9995+g()*4;x+=q.off+300*Math.sin(6.2832*HZ*t+.3)+25*g()}
   S.buf[0][i][S.w]=x;S.buf[1][i][S.w]=run(S.F[0][i],x);S.buf[2][i][S.w]=run(S.F[1][i],x)});
  S.ev=S.ev.filter(e=>t-e.t0<3);S.w=(S.w+1)%N;S.s++}
+/* 导出:屏幕上这 5 秒,从旧到新;前 8 列是未滤波的混合信号,后 8 列是同一时刻的干净脑电,单位 µV */
+function toCSV(){const out=[['time',...CH,...CH.map(c=>c+'_clean')].join(',')];
+ for(let k=0;k<N;k++){const j=(S.w+k)%N;out.push([(k/FS).toFixed(3),...S.buf[0].map(b=>b[j].toFixed(4)),...S.clean.map(b=>b[j].toFixed(4))].join(','))}
+ return out.join('\n')+'\n'}
 /* 换工频:滤波器按新频率重建,缓冲区整段重新合成,5 秒窗口里不会混着两种工频 */
 function setMains(hz){HZ=hz;S.F=[CH.map(()=>chain(.5)),CH.map(()=>chain(5))];S.ev=[];for(let k=0;k<N*2;k++)step()}
 const hw=[...Array(NF)].map((_,n)=>.54-.46*Math.cos(2*Math.PI*n/(NF-1))),hs=hw.reduce((a,b)=>a+b,0);
@@ -466,6 +490,8 @@ document.querySelectorAll('#hzSeg button').forEach(b=>b.onclick=()=>{if(+b.datas
  document.querySelectorAll('#hzSeg button').forEach(o=>o.classList.toggle('on',o===b));hint();drawTS();drawSpec();drawHM();drawHead()});
 document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{trig(b.dataset.t);mark(b.dataset.t)});
 document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const k=b.dataset.g;S[k]=!S[k];b.classList.toggle('on',S[k]);mark(k,S[k]);if(!S[k]){lastEv=null;hint()}});
+document.getElementById('csvBtn').onclick=()=>{const a=document.createElement('a'),u=URL.createObjectURL(new Blob([toCSV()],{type:'text/csv'}));
+ a.href=u;a.download=`eeg_artifact_sim_mains${HZ}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
 const pb=document.getElementById('pauseBtn');pb.onclick=()=>{paused=!paused;pb.innerHTML=paused?T2('继续','Resume'):T2('暂停','Pause');pb.classList.toggle('on',paused);last=performance.now()};
 for(let k=0;k<N*2;k++)step();drawHead();hint();
 function loop(now){if(!paused&&CUR==='sim'){acc+=Math.min(.1,(now-last)/1000)*FS;while(acc>=1){step();acc--}drawTS();if(fr%6===0){drawSpec();drawHM()}if(fr%30===0)drawHead();fr++}last=now;requestAnimationFrame(loop)}
